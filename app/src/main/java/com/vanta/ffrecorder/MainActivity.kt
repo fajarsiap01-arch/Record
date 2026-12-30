@@ -57,7 +57,14 @@ class MainActivity : ComponentActivity() {
 
     private val audioPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { _ -> requestProjection() }
+    ) { granted ->
+        if (!granted) {
+            RecorderState.audioEnabled = false
+            RecorderState.save(this)
+            Toast.makeText(this, "Izin audio ditolak, rekam tanpa audio", Toast.LENGTH_SHORT).show()
+        }
+        requestProjection()
+    }
 
     private val notifPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -86,6 +93,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == "record" && !RecorderState.recording) {
+            ensureAudioThenProject()
+        }
+    }
+
     private fun enableOverlay() {
         if (!Settings.canDrawOverlays(this)) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -98,7 +113,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun ensureAudioThenProject() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+        if (RecorderState.audioEnabled && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
             != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             audioPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
         } else requestProjection()

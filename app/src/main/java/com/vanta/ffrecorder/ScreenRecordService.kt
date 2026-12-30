@@ -6,6 +6,9 @@ import android.content.pm.ServiceInfo
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.MediaRecorder
+import android.media.MediaCodecList
+import android.media.MediaCodecInfo
+import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.*
@@ -58,16 +61,22 @@ class ScreenRecordService : Service() {
 
     @Suppress("DEPRECATION")
     private fun startRecording(code: Int, data: Intent) {
-        val profile = RecorderState.profile ?: DeviceProfiler.detect(this)
         val metrics = DisplayMetrics()
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
         // Resolution is the short edge; preserve the screen aspect ratio.
         val shortEdge = minOf(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(2)
         val scale = RecorderState.resolution.coerceIn(240, 2160).coerceAtMost(shortEdge).toFloat() / shortEdge
-        val width = ((metrics.widthPixels * scale).toInt() / 2 * 2).coerceAtLeast(2)
-        val height = ((metrics.heightPixels * scale).toInt() / 2 * 2).coerceAtLeast(2)
-        val fps = RecorderState.fps.coerceIn(15, 120)
+        val requestedWidth = ((metrics.widthPixels * scale).toInt() / 2 * 2).coerceAtLeast(2)
+        val requestedHeight = ((metrics.heightPixels * scale).toInt() / 2 * 2).coerceAtLeast(2)
+        val requestedFps = RecorderState.fps.coerceIn(15, 120)
+        val mode = chooseMode(requestedWidth, requestedHeight, requestedFps)
+        val width = mode.first
+        val height = mode.second
+        val fps = mode.third
         val bitrate = RecorderState.bitrate.coerceIn(2_000_000, 30_000_000)
+        if (width != requestedWidth || height != requestedHeight || fps != requestedFps) {
+            Toast.makeText(this, "Mode encoder: ${width}x${height} / $fps FPS", Toast.LENGTH_LONG).show()
+        }
         RecorderState.actualWidth = width
         RecorderState.actualHeight = height
 
@@ -117,6 +126,32 @@ class ScreenRecordService : Service() {
         RecorderState.busy = false
         RecorderState.message = ""
         RecorderState.outputPath = outputUri?.toString() ?: outputFile?.absolutePath
+    }
+
+    // Prefer the requested mode; fall back only when AVC reports it unsupported.
+    // Capability checks are done once at start, not in the frame path.
+    private fun chooseMode(w: Int, h: Int, fps: Int): Triple<Int, Int, Int> {
+        val caps = try {
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+                .filter { it.isEncoder && it.supportedTypes.any { t -> t.equals("video/avc", true) } }
+                .mapNotNull { try { it.getCapabilitiesForType("video/avc").videoCapabilities } catch (_: Exception) { null } }
+        } catch (_: Exception) { emptyList<android.media.MediaCodecInfo.VideoCapabilities>() }
+        if (caps.isEmpty()) return Triple(w, h, fps)
+        val rates = (listOf(fps, 60, 30, 24, 15).filter { it <= fps }).distinct().sortedDescending()
+        for (percent in listOf(100, 90, 80, 70, 60, 50, 40, 30)) {
+            for (rate in rates) {
+                for (cap in caps) {
+                    try {
+                        val wa = cap.widthAlignment.coerceAtLeast(2)
+                        val ha = cap.heightAlignment.coerceAtLeast(2)
+                        val x = ((w * percent / 100) / wa * wa).coerceAtLeast(wa)
+                        val y = ((h * percent / 100) / ha * ha).coerceAtLeast(ha)
+                        if (cap.areSizeAndRateSupported(x, y, rate.toDouble())) return Triple(x, y, rate)
+                    } catch (_: Exception) {}
+                }
+            }
+        }
+        return Triple(w, h, fps)
     }
 
     private fun stopRecording() {

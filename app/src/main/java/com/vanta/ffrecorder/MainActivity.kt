@@ -78,7 +78,7 @@ class MainActivity:ComponentActivity(){
   Row(verticalAlignment=Alignment.CenterVertically){
    Box(Modifier.size(52.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(accent,Color(0xFF1743A3)))),contentAlignment=Alignment.Center){Text("FF",fontSize=22.sp,fontWeight=FontWeight.Black,color=Color.White)}
    Spacer(Modifier.width(12.dp))
-   Column{Text("FF Recorder",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color.White);Text("Screen capture • v3",color=muted,fontSize=13.sp)}
+   Column{Text("FF Recorder",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color.White);Text("Screen capture • v4",color=muted,fontSize=13.sp)}
   }
   Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(Color(0xFF182E52),panel))).padding(20.dp)){
    Column{Text(if(rec)"●  RECORDING" else if(busy)"SAVING" else "READY",color=if(rec)Color(0xFFFF6666) else accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -87,7 +87,7 @@ class MainActivity:ComponentActivity(){
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
    Chip("Ringan",resolution==720&&fps==60,Modifier.weight(1f),!rec&&!busy){resolution=720;fps=60;rate=8000000;RecorderState.resolution=resolution;RecorderState.fps=fps;RecorderState.bitrate=rate;RecorderState.save(c)}
-   Chip("1080p60",resolution==1080&&fps==60,Modifier.weight(1f),!rec&&!busy){resolution=1080;fps=60;rate=16000000;RecorderState.resolution=resolution;RecorderState.fps=fps;RecorderState.bitrate=rate;RecorderState.save(c)}
+   Chip("1080p60",resolution==1080&&fps==60,Modifier.weight(1f),!rec&&!busy){resolution=1080;fps=60;rate=12000000;RecorderState.resolution=resolution;RecorderState.fps=fps;RecorderState.bitrate=rate;RecorderState.save(c)}
   }
   Text("VIDEO SETTINGS",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
   Text("Frame rate",color=Color.White,fontWeight=FontWeight.Medium)
@@ -95,7 +95,7 @@ class MainActivity:ComponentActivity(){
   Text("Resolusi (sisi pendek)",color=Color.White,fontWeight=FontWeight.Medium)
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(360,480,720,1080).forEach{v->Chip("${v}p",resolution==v,Modifier.weight(1f),!rec&&!busy){resolution=v;RecorderState.resolution=v;RecorderState.save(c)}}}
   Text("Bitrate",color=Color.White,fontWeight=FontWeight.Medium)
-  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(8,16,24).forEach{v->Chip("$v Mbps",rate==v*1000000,Modifier.weight(1f),!rec&&!busy){rate=v*1000000;RecorderState.bitrate=rate;RecorderState.save(c)}}}
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(8,12,16,24).forEach{v->Chip("$v Mbps",rate==v*1000000,Modifier.weight(1f),!rec&&!busy){rate=v*1000000;RecorderState.bitrate=rate;RecorderState.save(c)}}}
   Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(panel).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){Text("Audio internal",color=Color.White,fontWeight=FontWeight.Bold);Text("Android 10+ • sesuai izin aplikasi",color=muted,fontSize=12.sp)}
    Switch(checked=audio,enabled=!rec&&!busy,onCheckedChange={audio=it;RecorderState.audioEnabled=it;RecorderState.save(c)})

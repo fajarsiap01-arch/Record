@@ -89,9 +89,9 @@ class MainActivity:ComponentActivity(){
  Column(Modifier.fillMaxSize().background(bg).verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Spacer(Modifier.height(12.dp))
   Row(verticalAlignment=Alignment.CenterVertically){
-   Box(Modifier.size(52.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(accent,Color(0xFF1743A3)))),contentAlignment=Alignment.Center){Text("FF",fontSize=22.sp,fontWeight=FontWeight.Black,color=Color.White)}
+   Box(Modifier.size(52.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(accent,Color(0xFF1743A3)))),contentAlignment=Alignment.Center){Text("JX",fontSize=22.sp,fontWeight=FontWeight.Black,color=Color.White)}
    Spacer(Modifier.width(12.dp))
-   Column{Text("FF Recorder",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color.White);Text("Screen capture • v4",color=muted,fontSize=13.sp)}
+   Column{Text("JX Recorder",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color.White);Text("Screen capture • v4",color=muted,fontSize=13.sp)}
   }
   Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(Color(0xFF182E52),panel))).padding(20.dp)){
    Column{Text(if(rec)"●  RECORDING" else if(busy)"SAVING" else "READY",color=if(rec)Color(0xFFFF6666) else accent,fontWeight=FontWeight.Bold,fontSize=12.sp)

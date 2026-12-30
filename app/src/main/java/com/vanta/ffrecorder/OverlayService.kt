@@ -94,6 +94,12 @@ class OverlayService : Service() {
    control("+","Perbesar tombol",40,dark) { resize(4) },
    control("−","Perkecil tombol",40,dark) { resize(-4) }
   )
+  v.post {
+   val m=resources.displayMetrics
+   val nx=p.x.coerceIn(0,(m.widthPixels-v.width).coerceAtLeast(0))
+   val ny=p.y.coerceIn(0,(m.heightPixels-v.height).coerceAtLeast(0))
+   if(nx!=p.x || ny!=p.y){p.x=nx;p.y=ny;try{wm.updateViewLayout(v,p)}catch(_:Exception){}}
+  }
   items.forEachIndexed { index, item ->
    v.addView(item)
    if (animate && android.provider.Settings.Global.getFloat(contentResolver,android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)>0f) {

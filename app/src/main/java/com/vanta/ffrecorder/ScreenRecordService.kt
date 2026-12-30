@@ -42,7 +42,7 @@ class ScreenRecordService:Service(){
   val proj=(getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager).getMediaProjection(code,data)?:error("Izin ditolak")
   p=proj;proj.registerCallback(cb,Handler(Looper.getMainLooper()))
   val m=DisplayMetrics();(getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(m)
-  val scale=minOf(1.0,1920.0/maxOf(m.widthPixels,m.heightPixels))
+  val scale=minOf(1.0,RecorderState.resolution.toDouble()/minOf(m.widthPixels,m.heightPixels))
   val w=(m.widthPixels*scale).toInt()/2*2;val h=(m.heightPixels*scale).toInt()/2*2
   val file=File(cacheDir,"video_${System.currentTimeMillis()}.mp4");f=file
   val rec=if(Build.VERSION.SDK_INT>=31)MediaRecorder(this) else MediaRecorder()

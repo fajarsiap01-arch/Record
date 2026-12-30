@@ -32,7 +32,7 @@ class OverlayService : Service() {
   val ch = "overlay"
   if (Build.VERSION.SDK_INT >= 26) getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(ch,"Overlay",NotificationManager.IMPORTANCE_LOW))
   val close = PendingIntent.getService(this,2,Intent(this,javaClass).setAction("close"),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-  val n = NotificationCompat.Builder(this,ch).setSmallIcon(android.R.drawable.ic_menu_manage).setContentTitle("FF Recorder • Overlay").setOngoing(true).addAction(0,"Tutup overlay",close).build()
+  val n = NotificationCompat.Builder(this,ch).setSmallIcon(android.R.drawable.ic_menu_manage).setContentTitle("JX Recorder • Overlay").setOngoing(true).addAction(0,"Tutup overlay",close).build()
   if (Build.VERSION.SDK_INT >= 34) startForeground(2,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(2,n)
   try {
    wm = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -57,7 +57,7 @@ class OverlayService : Service() {
   val v = root ?: return
   v.removeAllViews()
   val size = RecorderState.overlaySize.coerceIn(36,80)
-  val handle = control(if (RecorderState.recording) "●" else "FF","Buka atau tutup kontrol",size,if (RecorderState.recording) 0xffdc3545.toInt() else 0xff3478ef.toInt()) {
+  val handle = control(if (RecorderState.recording) "●" else "JX","Buka atau tutup kontrol",size,if (RecorderState.recording) 0xffdc3545.toInt() else 0xff3478ef.toInt()) {
    expanded = !expanded; render(true)
   }
   v.addView(handle)

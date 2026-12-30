@@ -18,11 +18,15 @@ class OverlayService : Service() {
  private var root: LinearLayout? = null
  private var expanded = false
  private val handler = Handler(Looper.getMainLooper())
- private var last = ""\n private var startedAt=0L
+ private var last = ""
+ private var startedAt=0L
  private val tick = object : Runnable {
   override fun run() {
-   if(RecorderState.recording && startedAt==0L) startedAt=SystemClock.elapsedRealtime()\n   if(!RecorderState.recording) startedAt=0L\n   val state = "${RecorderState.recording}:${RecorderState.busy}"
-   if (state != last) { last = state; render(false) }\n   if(RecorderState.recording) root?.getChildAt(0)?.let { v -> if(v is TextView){ val sec=(SystemClock.elapsedRealtime()-startedAt)/1000; v.text=String.format(java.util.Locale.US,"%02d:%02d",sec/60,sec%60) } }
+   if(RecorderState.recording && startedAt==0L) startedAt=SystemClock.elapsedRealtime()
+   if(!RecorderState.recording) startedAt=0L
+   val state = "${RecorderState.recording}:${RecorderState.busy}"
+   if (state != last) { last = state; render(false) }
+   if(RecorderState.recording) root?.getChildAt(0)?.let { v -> if(v is TextView){ val sec=(SystemClock.elapsedRealtime()-startedAt)/1000; v.text=String.format(java.util.Locale.US,"%02d:%02d",sec/60,sec%60) } }
    handler.postDelayed(this, 1000)
   }
  }

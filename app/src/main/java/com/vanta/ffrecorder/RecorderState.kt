@@ -8,6 +8,8 @@ object RecorderState {
  @Volatile var fps=60
  @Volatile var bitrate=16000000
  @Volatile var audioEnabled=true
- fun load(c:Context){val p=c.getSharedPreferences("ffrec",0);fps=p.getInt("fps",60);bitrate=p.getInt("bitrate",16000000);audioEnabled=p.getBoolean("audio",true)}
- fun save(c:Context){c.getSharedPreferences("ffrec",0).edit().putInt("fps",fps).putInt("bitrate",bitrate).putBoolean("audio",audioEnabled).apply()}
+ @Volatile var resolution=720
+ @Volatile var overlaySize=48
+ fun load(c:Context){val p=c.getSharedPreferences("ffrec",0);fps=p.getInt("fps",60);bitrate=p.getInt("bitrate",16000000);audioEnabled=p.getBoolean("audio",true);resolution=p.getInt("resolution",720);overlaySize=p.getInt("overlaySize",48)}
+ fun save(c:Context){c.getSharedPreferences("ffrec",0).edit().putInt("fps",fps).putInt("bitrate",bitrate).putBoolean("audio",audioEnabled).putInt("resolution",resolution).putInt("overlaySize",overlaySize).apply()}
 }

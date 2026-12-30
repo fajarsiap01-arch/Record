@@ -40,7 +40,7 @@ class PlaybackAudio(private val ctx:Context,private val p:MediaProjection){
    var atrack=-1;var inputDone=false;var outputDone=false;var samples=0L
    val info=MediaCodec.BufferInfo();val buf=ByteBuffer.allocate(1024*1024)
    file.inputStream().use{input->
-    while(!outputDone){
+    val deadline=android.os.SystemClock.elapsedRealtime()+120000L\n    while(!outputDone){\n     check(android.os.SystemClock.elapsedRealtime()<deadline){"Audio encoding timeout"}
      if(!inputDone){
       val idx=enc.dequeueInputBuffer(10000)
       if(idx>=0){val b=enc.getInputBuffer(idx)!!;b.clear();val bytes=ByteArray(minOf(b.remaining(),8192));val n=input.read(bytes)

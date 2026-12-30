@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.Intent
 
 object RecorderState {
+    @Volatile var busy: Boolean = false
+    @Volatile var overlay: Boolean = false
+    @Volatile var message: String = ""
+    @Volatile var overlaySize: Int = 52
     @Volatile var recording: Boolean = false
     @Volatile var outputPath: String? = null
     @Volatile var fps: Int = 60
@@ -20,6 +24,7 @@ object RecorderState {
         val p = DeviceProfiler.detect(ctx)
         profile = p
         val sp = ctx.getSharedPreferences("ffrec", Context.MODE_PRIVATE)
+        overlaySize = sp.getInt("overlaySize", 52).coerceIn(36, 80)
         fps = sp.getInt("fps", p.defaultFps).coerceAtMost(p.maxFps)
         bitrate = sp.getInt("bitrate", p.defaultBitrate)
         audioEnabled = sp.getBoolean("audio", true)
@@ -36,6 +41,7 @@ object RecorderState {
 
     fun save(ctx: Context) {
         ctx.getSharedPreferences("ffrec", Context.MODE_PRIVATE).edit()
+            .putInt("overlaySize", overlaySize)
             .putInt("fps", fps)
             .putInt("bitrate", bitrate)
             .putBoolean("audio", audioEnabled)

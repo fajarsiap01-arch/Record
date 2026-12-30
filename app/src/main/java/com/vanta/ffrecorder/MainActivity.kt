@@ -17,6 +17,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -159,14 +161,32 @@ fun AppScreen(
         }
     }
 
-    val fpsOptions = remember(profile) {
-        if (profile.lowEnd) listOf(30, 60) else listOf(30, 60, 90)
+    var resolution by remember { mutableStateOf(RecorderState.resolution) }
+    var preset by remember { mutableStateOf(RecorderState.preset) }
+    var custom by remember { mutableStateOf(false) }
+    var customRes by remember { mutableStateOf(resolution.toString()) }
+    var customFps by remember { mutableStateOf(fps.toString()) }
+    fun applyPreset(name: String, res: Int, rate: Int) {
+        preset = name; resolution = res; fps = rate
+        RecorderState.preset = name; RecorderState.resolution = res; RecorderState.fps = rate
+        RecorderState.save(ctx)
+    }
+    if (custom) {
+        val valid = customRes.toIntOrNull() in 240..2160 && customFps.toIntOrNull() in 15..120
+        AlertDialog(onDismissRequest = { custom = false }, title = { Text("Preset Custom") },
+            text = { Column {
+                OutlinedTextField(value = customRes, onValueChange = { customRes = it.filter(Char::isDigit).take(4) }, label = { Text("Resolusi sisi pendek (240–2160)") })
+                OutlinedTextField(value = customFps, onValueChange = { customFps = it.filter(Char::isDigit).take(3) }, label = { Text("FPS (15–120)") })
+            } },
+            confirmButton = { TextButton(enabled = valid, onClick = { applyPreset("Custom", customRes.toInt(), customFps.toInt()); custom = false }) { Text("Simpan") } },
+            dismissButton = { TextButton(onClick = { custom = false }) { Text("Batal") } })
     }
 
     Column(
         Modifier
             .fillMaxSize()
             .background(BgDark)
+            .verticalScroll(rememberScrollState())
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -220,15 +240,32 @@ fun AppScreen(
 
         Spacer(Modifier.height(14.dp))
 
-        SectionTitle("FPS")
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            fpsOptions.forEach { v ->
-                SelectChip("$v FPS", fps == v, Modifier.weight(1f)) {
-                    fps = v; RecorderState.fps = v; RecorderState.save(ctx)
-                }
+        SectionTitle("Preset Rekaman")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SelectChip("High", preset == "High", Modifier.weight(1f)) { applyPreset("High", 1080, 60) }
+            SelectChip("Medium", preset == "Medium", Modifier.weight(1f)) { applyPreset("Medium", 720, 60) }
+            SelectChip("Low", preset == "Low", Modifier.weight(1f)) { applyPreset("Low", 360, 60) }
+        }
+        Spacer(Modifier.height(8.dp))
+        SelectChip("Custom", preset == "Custom", Modifier.fillMaxWidth()) {
+            customRes = resolution.toString(); customFps = fps.toString(); custom = true
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Terpilih: ${resolution}p / ${fps} FPS", color = GrayLight, fontSize = 12.sp)
+        Spacer(Modifier.height(14.dp))
+        SectionTitle("Resolusi")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(360, 480, 720, 1080).forEach { v ->
+                SelectChip("${v}p", resolution == v, Modifier.weight(1f)) { applyPreset("Custom", v, fps) }
             }
         }
-
+        Spacer(Modifier.height(14.dp))
+        SectionTitle("FPS")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(30, 60, 90, 120).forEach { v ->
+                SelectChip("$v", fps == v, Modifier.weight(1f)) { applyPreset("Custom", resolution, v) }
+            }
+        }
         Spacer(Modifier.height(14.dp))
 
         SectionTitle("Bitrate")
@@ -288,7 +325,7 @@ fun AppScreen(
             Text("ON", color = BlueAccent, fontWeight = FontWeight.Bold)
         }
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(16.dp))
 
         Button(
             onClick = { if (recording) onStop() else onStart() },

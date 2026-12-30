@@ -78,6 +78,11 @@ class MainActivity : ComponentActivity() {
             notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
+        if (intent?.action == "record" && savedInstanceState == null && !RecorderState.recording) {
+            intent.action = null
+            ensureAudioThenProject()
+        }
+
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = BlueAccent)) {
                 AppScreen(

@@ -85,21 +85,21 @@ class MainActivity:ComponentActivity(){
  var busy by remember{mutableStateOf(false)}
  var ov by remember{mutableStateOf(false)}
  var msg by remember{mutableStateOf("")}
- LaunchedEffect(Unit){while(true){rec=RecorderState.recording;busy=RecorderState.busy;ov=RecorderState.overlay;msg=RecorderState.message;audio=RecorderState.audioEnabled;kotlinx.coroutines.delay(1000)}}
+ LaunchedEffect(Unit){while(true){rec=RecorderState.recording;busy=RecorderState.busy;ov=RecorderState.overlay;msg=RecorderState.message;audio=RecorderState.audioEnabled;fps=RecorderState.fps;rate=RecorderState.bitrate;resolution=RecorderState.resolution;kotlinx.coroutines.delay(500)}}
  Column(Modifier.fillMaxSize().background(bg).verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Spacer(Modifier.height(12.dp))
   Row(verticalAlignment=Alignment.CenterVertically){
    Box(Modifier.size(52.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(accent,Color(0xFF1743A3)))),contentAlignment=Alignment.Center){Text("JX",fontSize=22.sp,fontWeight=FontWeight.Black,color=Color.White)}
    Spacer(Modifier.width(12.dp))
-   Column{Text("JX Recorder",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color.White);Text("Screen capture • v4",color=muted,fontSize=13.sp)}
+   Column{Text("JX Recorder",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color.White);Text("Screen capture • v5",color=muted,fontSize=13.sp)}
   }
-  Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(Color(0xFF182E52),panel))).padding(20.dp)){
+  Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(listOf(Color(0xFF203B65),panel))).padding(20.dp)){
    Column{Text(if(rec)"●  RECORDING" else if(busy)"SAVING" else "READY",color=if(rec)Color(0xFFFF6666) else accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
     Spacer(Modifier.height(8.dp));Text("$fps FPS  /  ${rate/1000000} Mbps",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
     Text(msg,color=muted,fontSize=13.sp)}
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-   Chip("Ringan",resolution==720&&fps==60,Modifier.weight(1f),!rec&&!busy){resolution=720;fps=60;rate=8000000;RecorderState.resolution=resolution;RecorderState.fps=fps;RecorderState.bitrate=rate;RecorderState.save(c)}
+   Chip("Ringan",resolution==480&&fps==30,Modifier.weight(1f),!rec&&!busy){resolution=480;fps=30;rate=4000000;RecorderState.resolution=resolution;RecorderState.fps=fps;RecorderState.bitrate=rate;RecorderState.save(c)}
    Chip("1080p60",resolution==1080&&fps==60,Modifier.weight(1f),!rec&&!busy){resolution=1080;fps=60;rate=12000000;RecorderState.resolution=resolution;RecorderState.fps=fps;RecorderState.bitrate=rate;RecorderState.save(c)}
   }
   Text("VIDEO SETTINGS",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -108,13 +108,13 @@ class MainActivity:ComponentActivity(){
   Text("Resolusi (sisi pendek)",color=Color.White,fontWeight=FontWeight.Medium)
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(360,480,720,1080).forEach{v->Chip("${v}p",resolution==v,Modifier.weight(1f),!rec&&!busy){resolution=v;RecorderState.resolution=v;RecorderState.save(c)}}}
   Text("Bitrate",color=Color.White,fontWeight=FontWeight.Medium)
-  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(8,12,16,24).forEach{v->Chip("$v Mbps",rate==v*1000000,Modifier.weight(1f),!rec&&!busy){rate=v*1000000;RecorderState.bitrate=rate;RecorderState.save(c)}}}
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(4,8,12,24).forEach{v->Chip("$v Mbps",rate==v*1000000,Modifier.weight(1f),!rec&&!busy){rate=v*1000000;RecorderState.bitrate=rate;RecorderState.save(c)}}}
   Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(panel).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){Text("Audio internal",color=Color.White,fontWeight=FontWeight.Bold);Text("Android 10+ • sesuai izin aplikasi",color=muted,fontSize=12.sp)}
    Switch(checked=audio,enabled=!rec&&!busy,onCheckedChange={audio=it;RecorderState.audioEnabled=it;RecorderState.save(c)})
   }
   Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(panel).clickable{onOverlay()}.padding(16.dp),verticalAlignment=Alignment.CenterVertically){
-   Column(Modifier.weight(1f)){Text("Floating control",color=Color.White,fontWeight=FontWeight.Bold);Text("Geser tombol FF • ketuk untuk kontrol",color=muted,fontSize=12.sp)}
+   Column(Modifier.weight(1f)){Text("Floating control",color=Color.White,fontWeight=FontWeight.Bold);Text("Geser tombol JX • ketuk untuk kontrol",color=muted,fontSize=12.sp)}
    Text(if(ov)"ON" else "OFF",color=accent,fontWeight=FontWeight.Bold)
   }
   Button(onClick={if(rec)onStop() else onStart()},enabled=!busy,modifier=Modifier.fillMaxWidth().height(58.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=if(rec)Color(0xFFDC3545) else accent)){

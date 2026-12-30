@@ -32,7 +32,7 @@ class ScreenRecordService:Service(){
   val ch="recording"
   if(Build.VERSION.SDK_INT>=26)getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(ch,"Perekaman",2))
   val stop=PendingIntent.getService(this,1,Intent(this,javaClass).setAction(ACTION_STOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-  val n=NotificationCompat.Builder(this,ch).setSmallIcon(android.R.drawable.ic_menu_camera).setContentTitle("FF Recorder").setContentText("Perekaman aktif").setOngoing(true).addAction(0,"Stop",stop).build()
+  val n=NotificationCompat.Builder(this,ch).setSmallIcon(android.R.drawable.ic_menu_camera).setContentTitle("JX Recorder").setContentText("Perekaman aktif").setOngoing(true).addAction(0,"Stop",stop).build()
   if(Build.VERSION.SDK_INT>=29)startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION) else startForeground(1,n)
  }
  @Suppress("DEPRECATION")

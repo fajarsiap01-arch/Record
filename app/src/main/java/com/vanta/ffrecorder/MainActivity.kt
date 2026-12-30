@@ -72,7 +72,7 @@ class MainActivity:ComponentActivity(){
  var busy by remember{mutableStateOf(false)}
  var ov by remember{mutableStateOf(false)}
  var msg by remember{mutableStateOf("")}
- LaunchedEffect(Unit){while(true){rec=RecorderState.recording;busy=RecorderState.busy;ov=RecorderState.overlay;msg=RecorderState.message;audio=RecorderState.audioEnabled;kotlinx.coroutines.delay(300)}}
+ LaunchedEffect(Unit){while(true){rec=RecorderState.recording;busy=RecorderState.busy;ov=RecorderState.overlay;msg=RecorderState.message;audio=RecorderState.audioEnabled;kotlinx.coroutines.delay(1000)}}
  Column(Modifier.fillMaxSize().background(bg).verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Spacer(Modifier.height(12.dp))
   Row(verticalAlignment=Alignment.CenterVertically){

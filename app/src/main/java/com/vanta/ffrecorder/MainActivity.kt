@@ -44,7 +44,7 @@ class MainActivity:ComponentActivity(){
  private val storage=registerForActivityResult(ActivityResultContracts.RequestPermission()){if(it)begin() else RecorderState.message="Izin penyimpanan ditolak"}
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);RecorderState.load(this)
   setContent{MaterialTheme(colorScheme=darkColorScheme(primary=accent,background=bg,surface=panel)){
-   Screen(onStart={begin()},onStop={stopRec()},onOverlay={overlay()})
+   Screen(onStart={begin()},onStop={stopRec()},onOverlay={overlay()},onSettings={settings()})
   }}
   if(intent.action=="record"&&savedInstanceState==null)begin()
  }
@@ -56,13 +56,26 @@ class MainActivity:ComponentActivity(){
  }
  private fun requestScreen(){projection.launch((getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager).createScreenCaptureIntent())}
  private fun stopRec(){startService(Intent(this,ScreenRecordService::class.java).setAction(ScreenRecordService.ACTION_STOP))}
+ private fun settings(){
+  val options=arrayOf("Mode HP kentang (480p / 30 FPS)","Ukuran floating default","CREAY BY:FAJAR")
+  android.app.AlertDialog.Builder(this).setTitle("Pengaturan").setItems(options){_,which->
+   when(which){
+    0 -> if(!RecorderState.recording&&!RecorderState.busy){
+     RecorderState.resolution=480;RecorderState.fps=30;RecorderState.bitrate=4000000;RecorderState.audioEnabled=false;RecorderState.save(this)
+     recreate()
+    }
+    1 -> {RecorderState.overlaySize=48;RecorderState.save(this);if(RecorderState.overlay){stopService(Intent(this,OverlayService::class.java));Toast.makeText(this,"Aktifkan kembali floating panel",Toast.LENGTH_SHORT).show()}}
+    2 -> android.app.AlertDialog.Builder(this).setTitle("CREAY BY:FAJAR").setPositiveButton("OK",null).show()
+   }
+  }.setNegativeButton("Tutup",null).show()
+ }
  private fun overlay(){
   if(RecorderState.overlay){stopService(Intent(this,OverlayService::class.java));return}
   if(!Settings.canDrawOverlays(this)){startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")));Toast.makeText(this,"Izinkan overlay lalu kembali dan tekan lagi",Toast.LENGTH_LONG).show();return}
   ContextCompat.startForegroundService(this,Intent(this,OverlayService::class.java))
  }
 }
-@Composable private fun Screen(onStart:()->Unit,onStop:()->Unit,onOverlay:()->Unit){
+@Composable private fun Screen(onStart:()->Unit,onStop:()->Unit,onOverlay:()->Unit,onSettings:()->Unit){
  val c=androidx.compose.ui.platform.LocalContext.current
  var fps by remember{mutableStateOf(RecorderState.fps)}
  var rate by remember{mutableStateOf(RecorderState.bitrate)}
@@ -91,7 +104,7 @@ class MainActivity:ComponentActivity(){
   }
   Text("VIDEO SETTINGS",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
   Text("Frame rate",color=Color.White,fontWeight=FontWeight.Medium)
-  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(30,60,90,120).forEach{v->Chip("$v FPS",fps==v,Modifier.weight(1f),!rec&&!busy){fps=v;RecorderState.fps=v;RecorderState.save(c)}}}
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(30,60).forEach{v->Chip("$v FPS",fps==v,Modifier.weight(1f),!rec&&!busy){fps=v;RecorderState.fps=v;RecorderState.save(c)}}}
   Text("Resolusi (sisi pendek)",color=Color.White,fontWeight=FontWeight.Medium)
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(360,480,720,1080).forEach{v->Chip("${v}p",resolution==v,Modifier.weight(1f),!rec&&!busy){resolution=v;RecorderState.resolution=v;RecorderState.save(c)}}}
   Text("Bitrate",color=Color.White,fontWeight=FontWeight.Medium)
@@ -107,6 +120,7 @@ class MainActivity:ComponentActivity(){
   Button(onClick={if(rec)onStop() else onStart()},enabled=!busy,modifier=Modifier.fillMaxWidth().height(58.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=if(rec)Color(0xFFDC3545) else accent)){
    Text(if(busy)"MENYIMPAN..." else if(rec)"STOP REKAM" else "MULAI REKAM",fontWeight=FontWeight.Bold,color=Color.White)
   }
+  TextButton(onClick=onSettings,modifier=Modifier.fillMaxWidth()){Text("Pengaturan",color=accent)}
   Text("Output: Movies/FFRecorder • FPS tergantung encoder",color=muted,fontSize=12.sp)
  }
 }

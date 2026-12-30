@@ -36,7 +36,7 @@ class OverlayService:Service(){
  private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
  private fun bg(color:Int,r:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(r).toFloat()}
  private fun button(label:String, action:()->Unit)=TextView(this).apply{
-  text=label;textSize=14f;setTextColor(Color.WHITE);gravity=Gravity.CENTER
+  text=label;textSize=(RecorderState.overlaySize*0.29f).coerceIn(11f,22f);setTextColor(Color.WHITE);gravity=Gravity.CENTER
   setPadding(dp(12),dp(8),dp(12),dp(8));background=bg(0xff26344b.toInt(),10)
   setOnClickListener{action()}
  }

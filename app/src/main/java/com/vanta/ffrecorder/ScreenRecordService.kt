@@ -89,13 +89,7 @@ class ScreenRecordService : Service() {
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setVideoEncoder(MediaRecorder.VideoEncoder.H264)
 
-            // profile baseline kalau kentang → decoder GPU lemah tetap jalan
-            if (profile.lowEnd) {
-                try {
-                    setVideoEncoderProfile(MediaRecorder.VideoEncoderProfile.H264_BASELINE)
-                } catch (_: Exception) {}
-            }
-
+            // MediaRecorder has no public encoder-profile setter.
             setVideoSize(width, height)
             setVideoFrameRate(safeFps)
             setVideoEncodingBitRate(bitrate)

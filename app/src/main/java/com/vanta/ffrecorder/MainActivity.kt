@@ -66,6 +66,7 @@ class MainActivity:ComponentActivity(){
  val c=androidx.compose.ui.platform.LocalContext.current
  var fps by remember{mutableStateOf(RecorderState.fps)}
  var rate by remember{mutableStateOf(RecorderState.bitrate)}
+ var resolution by remember{mutableStateOf(RecorderState.resolution)}
  var audio by remember{mutableStateOf(RecorderState.audioEnabled)}
  var rec by remember{mutableStateOf(false)}
  var busy by remember{mutableStateOf(false)}
@@ -86,7 +87,9 @@ class MainActivity:ComponentActivity(){
   }
   Text("VIDEO SETTINGS",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
   Text("Frame rate",color=Color.White,fontWeight=FontWeight.Medium)
-  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(30,60,90).forEach{v->Chip("$v FPS",fps==v,Modifier.weight(1f),!rec&&!busy){fps=v;RecorderState.fps=v;RecorderState.save(c)}}}
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(30,60,90,120).forEach{v->Chip("$v FPS",fps==v,Modifier.weight(1f),!rec&&!busy){fps=v;RecorderState.fps=v;RecorderState.save(c)}}}
+  Text("Resolusi (sisi pendek)",color=Color.White,fontWeight=FontWeight.Medium)
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(360,480,720,1080).forEach{v->Chip("${v}p",resolution==v,Modifier.weight(1f),!rec&&!busy){resolution=v;RecorderState.resolution=v;RecorderState.save(c)}}}
   Text("Bitrate",color=Color.White,fontWeight=FontWeight.Medium)
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(8,16,24).forEach{v->Chip("$v Mbps",rate==v*1000000,Modifier.weight(1f),!rec&&!busy){rate=v*1000000;RecorderState.bitrate=rate;RecorderState.save(c)}}}
   Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(panel).padding(16.dp),verticalAlignment=Alignment.CenterVertically){

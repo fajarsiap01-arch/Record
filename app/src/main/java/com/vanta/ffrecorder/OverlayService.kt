@@ -18,11 +18,11 @@ class OverlayService : Service() {
  private var root: LinearLayout? = null
  private var expanded = false
  private val handler = Handler(Looper.getMainLooper())
- private var last = ""
+ private var last = ""\n private var startedAt=0L
  private val tick = object : Runnable {
   override fun run() {
-   val state = "${RecorderState.recording}:${RecorderState.busy}"
-   if (state != last) { last = state; render(false) }
+   if(RecorderState.recording && startedAt==0L) startedAt=SystemClock.elapsedRealtime()\n   if(!RecorderState.recording) startedAt=0L\n   val state = "${RecorderState.recording}:${RecorderState.busy}"
+   if (state != last) { last = state; render(false) }\n   if(RecorderState.recording) root?.getChildAt(0)?.let { v -> if(v is TextView){ val sec=(SystemClock.elapsedRealtime()-startedAt)/1000; v.text=String.format(java.util.Locale.US,"%02d:%02d",sec/60,sec%60) } }
    handler.postDelayed(this, 1000)
   }
  }
@@ -48,7 +48,7 @@ class OverlayService : Service() {
  private fun circle(color: Int) = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color); setStroke(dp(1),0xff526581.toInt()) }
  private fun control(label: String, desc: String, size: Int, color: Int, action: () -> Unit): TextView =
   TextView(this).apply {
-   text = label; contentDescription = desc; textSize = 16f; gravity = Gravity.CENTER
+   text = label; contentDescription = desc; textSize = 13f; gravity = Gravity.CENTER
    setTextColor(Color.WHITE); background = circle(color)
    layoutParams = LinearLayout.LayoutParams(dp(size),dp(size)).apply { marginStart = dp(4) }
    setOnClickListener { action() }

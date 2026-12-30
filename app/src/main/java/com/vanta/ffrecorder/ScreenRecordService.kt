@@ -61,10 +61,12 @@ class ScreenRecordService : Service() {
         val profile = RecorderState.profile ?: DeviceProfiler.detect(this)
         val metrics = DisplayMetrics()
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
-        val div = profile.scaleDivisor.coerceAtLeast(1)
-        val width = ((metrics.widthPixels / div) / 16 * 16).coerceAtLeast(16)
-        val height = ((metrics.heightPixels / div) / 16 * 16).coerceAtLeast(16)
-        val fps = RecorderState.fps.coerceIn(15, profile.maxFps.coerceAtLeast(15))
+        // Resolution is the short edge; preserve the screen aspect ratio.
+        val shortEdge = minOf(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(2)
+        val scale = RecorderState.resolution.coerceIn(240, 2160).coerceAtMost(shortEdge).toFloat() / shortEdge
+        val width = ((metrics.widthPixels * scale).toInt() / 2 * 2).coerceAtLeast(2)
+        val height = ((metrics.heightPixels * scale).toInt() / 2 * 2).coerceAtLeast(2)
+        val fps = RecorderState.fps.coerceIn(15, 120)
         val bitrate = RecorderState.bitrate.coerceIn(2_000_000, 30_000_000)
         RecorderState.actualWidth = width
         RecorderState.actualHeight = height

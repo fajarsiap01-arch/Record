@@ -10,6 +10,8 @@ object RecorderState {
     @Volatile var overlaySize: Int = 52
     @Volatile var recording: Boolean = false
     @Volatile var outputPath: String? = null
+    @Volatile var resolution: Int = 720
+    @Volatile var preset: String = "Medium"
     @Volatile var fps: Int = 60
     @Volatile var bitrate: Int = 16_000_000
     @Volatile var audioEnabled: Boolean = true
@@ -25,7 +27,9 @@ object RecorderState {
         profile = p
         val sp = ctx.getSharedPreferences("ffrec", Context.MODE_PRIVATE)
         overlaySize = sp.getInt("overlaySize", 52).coerceIn(36, 80)
-        fps = sp.getInt("fps", p.defaultFps).coerceAtMost(p.maxFps)
+        resolution = sp.getInt("resolution", 720)
+        preset = sp.getString("preset", "Medium") ?: "Medium"
+        fps = sp.getInt("fps", 60).coerceIn(15, 120)
         bitrate = sp.getInt("bitrate", p.defaultBitrate)
         audioEnabled = sp.getBoolean("audio", true)
     }
@@ -34,7 +38,9 @@ object RecorderState {
         val p = DeviceProfiler.detect(ctx)
         profile = p
         val sp = ctx.getSharedPreferences("ffrec", Context.MODE_PRIVATE)
-        fps = sp.getInt("fps", p.defaultFps).coerceAtMost(p.maxFps)
+        resolution = sp.getInt("resolution", 720)
+        preset = sp.getString("preset", "Medium") ?: "Medium"
+        fps = sp.getInt("fps", 60).coerceIn(15, 120)
         bitrate = sp.getInt("bitrate", p.defaultBitrate)
         audioEnabled = sp.getBoolean("audio", true)
     }
@@ -42,6 +48,8 @@ object RecorderState {
     fun save(ctx: Context) {
         ctx.getSharedPreferences("ffrec", Context.MODE_PRIVATE).edit()
             .putInt("overlaySize", overlaySize)
+            .putInt("resolution", resolution)
+            .putString("preset", preset)
             .putInt("fps", fps)
             .putInt("bitrate", bitrate)
             .putBoolean("audio", audioEnabled)

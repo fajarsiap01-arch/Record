@@ -70,9 +70,9 @@ class ScreenRecordService:Service(){
      val merged=if(a!=null)try{a.merge(file)}catch(e:Exception){file} else file
      publish(merged)
      RecorderState.message=if(RecorderState.audioEnabled&&merged==file)"Tersimpan tanpa audio internal" else "Tersimpan di Movies/FFRecorder"
-     if(merged!=file)merged.delete()
+     if(merged!=file)merged.delete()\n     file.delete();a?.file?.delete()
     }catch(e:Exception){RecorderState.message="Gagal menyimpan: ${e.message}"}
-    finally{file.delete();a?.file?.delete();RecorderState.busy=false}
+    finally{if(!file.exists()) a?.file?.delete();RecorderState.busy=false}
    }.start()
   }else{file?.delete();a?.file?.delete();if(save)RecorderState.message="Rekaman gagal"}
   stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()

@@ -48,7 +48,7 @@ class ScreenRecordService:Service(){
   val rec=if(Build.VERSION.SDK_INT>=31)MediaRecorder(this) else MediaRecorder()
   r=rec;rec.setVideoSource(MediaRecorder.VideoSource.SURFACE);rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
   rec.setVideoEncoder(MediaRecorder.VideoEncoder.H264);rec.setVideoSize(w,h);rec.setVideoFrameRate(RecorderState.fps)
-  rec.setVideoEncodingBitRate(RecorderState.bitrate);rec.setOutputFile(file.absolutePath);rec.prepare()
+  rec.setVideoEncodingBitRate(RecorderState.bitrate.coerceIn(1000000, 24000000));rec.setOutputFile(file.absolutePath);rec.prepare()
   d=proj.createVirtualDisplay("FFRecorder",w,h,m.densityDpi,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,rec.surface,null,null)
   rec.start();started=true;RecorderState.recording=true;RecorderState.message="Sedang merekam"
   if(RecorderState.audioEnabled&&Build.VERSION.SDK_INT>=29)try{audio=PlaybackAudio(this,proj).also{it.start()}}catch(e:Exception){RecorderState.message="Audio internal tidak tersedia"}

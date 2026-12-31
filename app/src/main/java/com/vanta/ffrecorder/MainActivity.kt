@@ -33,13 +33,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 
-val BgDark     = Color(0xFF0D1117)
-val CardDark   = Color(0xFF1C2128)
-val BorderGray = Color(0xFF30363D)
+val BgDark     = Color(0xFF0B0D12)
+val CardDark   = Color(0xFF171B24)
+val BorderGray = Color(0xFF303746)
 val GrayText   = Color(0xFF8B949E)
 val GrayLight  = Color(0xFFC9D1D9)
-val BlueAccent = Color(0xFF58A6FF)
-val BlueDark   = Color(0xFF1F6FEB)
+val BlueAccent = Color(0xFF71B7FF)
+val BlueDark   = Color(0xFF245BCE)
 val GreenOk    = Color(0xFF22C55E)
 val OrangeWarn = Color(0xFFF59E0B)
 
@@ -172,7 +172,7 @@ fun AppScreen(
         RecorderState.save(ctx)
     }
     if (custom) {
-        val valid = customRes.toIntOrNull() in 240..2160 && customFps.toIntOrNull() in 15..120
+        val valid = (customRes.toIntOrNull() ?: 0) in 240..2160 && (customFps.toIntOrNull() ?: 0) in 15..120
         AlertDialog(onDismissRequest = { custom = false }, title = { Text("Preset Custom") },
             text = { Column {
                 OutlinedTextField(value = customRes, onValueChange = { customRes = it.filter(Char::isDigit).take(4) }, label = { Text("Resolusi sisi pendek (240–2160)") })
@@ -201,8 +201,8 @@ fun AppScreen(
             Text("${fps}", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 38.sp)
         }
         Spacer(Modifier.height(14.dp))
-        Text("FF Recorder v3", color = GrayLight, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        Text("Adaptive • Audio Internal • Overlay", color = BlueAccent, fontSize = 11.sp)
+        Text("FF Recorder", color = GrayLight, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Text("Screen recording studio", color = BlueAccent, fontSize = 11.sp)
 
         Spacer(Modifier.height(12.dp))
 
@@ -225,14 +225,14 @@ fun AppScreen(
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (profile.lowEnd) "Mode Kentang (Adaptive ON)" else "Mode Normal (Native Res)",
+                    if (profile.lowEnd) "Profil perangkat ringan" else "Profil perangkat standar",
                     color = GrayLight, fontWeight = FontWeight.Bold, fontSize = 12.sp
                 )
                 Text(
                     if (profile.lowEnd)
-                        "Half-res • max ${profile.maxFps} FPS • bitrate ${profile.defaultBitrate / 1_000_000} Mbps"
+                        "Rekomendasi ${profile.defaultFps} FPS • ${profile.defaultBitrate / 1_000_000} Mbps"
                     else
-                        "Native res • max ${profile.maxFps} FPS • bitrate ${profile.defaultBitrate / 1_000_000} Mbps",
+                        "Rekomendasi ${profile.defaultFps} FPS • ${profile.defaultBitrate / 1_000_000} Mbps",
                     color = GrayText, fontSize = 10.sp
                 )
             }
@@ -322,7 +322,7 @@ fun AppScreen(
                 Text("Floating Button", color = GrayLight, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text("Tombol rekam di atas layar", color = GrayText, fontSize = 10.sp)
             }
-            Text("ON", color = BlueAccent, fontWeight = FontWeight.Bold)
+            Text(if (RecorderState.overlay) "Aktif" else "Aktifkan", color = BlueAccent, fontWeight = FontWeight.Bold)
         }
 
         Spacer(Modifier.height(16.dp))

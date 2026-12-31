@@ -28,6 +28,8 @@ class ScreenRecordService : Service() {
     private var descriptor: ParcelFileDescriptor? = null
     private var outputUri: Uri? = null
     private var outputFile: File? = null
+    private var videoTemp: File? = null
+    private var audio: PlaybackAudio? = null
     private var stopping = false
     private var started = false
     private val handler = Handler(Looper.getMainLooper())
@@ -48,7 +50,7 @@ class ScreenRecordService : Service() {
                 RecorderState.busy = true
                 stopping = false
                 try { startRecording(code, data) } catch (e: Exception) {
-                    Log.e("JXRecorder", "Start recording failed", e)
+                    Log.e("FFRecorder", "Start recording failed", e)
                     RecorderState.message = e.message ?: "Gagal merekam"
                     Toast.makeText(this, "Gagal merekam: ${RecorderState.message}", Toast.LENGTH_LONG).show()
                     stopRecording()
@@ -115,13 +117,18 @@ class ScreenRecordService : Service() {
         mr.setVideoEncodingBitRate(bitrate)
         // REMOTE_SUBMIX requires system privileges. Do not request it in a normal APK.
         // Playback capture needs a separate audio encoder and muxer.
-        if (descriptor != null) mr.setOutputFile(descriptor!!.fileDescriptor)
-        else mr.setOutputFile(outputFile!!.absolutePath)
+        val temp = File(cacheDir, "video_${System.currentTimeMillis()}.mp4")
+        videoTemp = temp
+        mr.setOutputFile(temp.absolutePath)
         mr.prepare()
-        display = mp.createVirtualDisplay("JXRecorder", width, height, metrics.densityDpi.coerceAtLeast(1),
+        display = mp.createVirtualDisplay("FFRecorder", width, height, metrics.densityDpi.coerceAtLeast(1),
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, mr.surface, null, handler)
         mr.start()
         started = true
+        if (RecorderState.audioEnabled && Build.VERSION.SDK_INT >= 29) {
+            try { audio = PlaybackAudio(this, mp).also { it.start() } }
+            catch (e: Exception) { Log.w("FFRecorder", "Audio capture unavailable", e); Toast.makeText(this, "Audio internal tidak tersedia", Toast.LENGTH_LONG).show() }
+        }
         RecorderState.recording = true
         RecorderState.busy = false
         RecorderState.message = ""
@@ -159,7 +166,7 @@ class ScreenRecordService : Service() {
         stopping = true
         var valid = false
         if (started) {
-            try { recorder?.stop(); valid = true } catch (e: Exception) { Log.w("JXRecorder", "Stop failed", e) }
+            try { recorder?.stop(); valid = true } catch (e: Exception) { Log.w("FFRecorder", "Stop failed", e) }
         }
         started = false
         try { display?.release() } catch (_: Exception) {}
@@ -171,20 +178,59 @@ class ScreenRecordService : Service() {
         projection = null
         try { descriptor?.close() } catch (_: Exception) {}
         descriptor = null
-        outputUri?.let { uri ->
-            try {
-                if (valid && Build.VERSION.SDK_INT >= 29) {
-                    contentResolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
-                } else contentResolver.delete(uri, null, null)
-            } catch (e: Exception) { Log.w("JXRecorder", "Output cleanup failed", e) }
-        }
-        if (!valid) { outputFile?.delete(); RecorderState.outputPath = null }
+        val capture = audio
+        audio = null
+        try { capture?.stop() } catch (_: Exception) {}
+        val temp = videoTemp
+        val uri = outputUri
+        val destination = outputFile
+        videoTemp = null
         outputUri = null
         outputFile = null
         RecorderState.recording = false
-        RecorderState.busy = false
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        RecorderState.busy = true
+        if (!valid || temp == null) {
+            try { if (uri != null) contentResolver.delete(uri, null, null) } catch (_: Exception) {}
+            temp?.delete()
+            destination?.delete()
+            capture?.file?.delete()
+            RecorderState.outputPath = null
+            RecorderState.busy = false
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return
+        }
+        // Keep the foreground service alive until the video has been published.
+        Thread {
+            var merged: File? = null
+            try {
+                if (capture != null && capture.file.length() > 0) {
+                    try { merged = capture.merge(temp) }
+                    catch (e: Exception) { Log.w("FFRecorder", "Audio merge failed; saving video only", e) }
+                }
+                val source = merged ?: temp
+                if (uri != null) {
+                    contentResolver.openOutputStream(uri, "w")!!.use { out -> source.inputStream().use { it.copyTo(out) } }
+                    if (Build.VERSION.SDK_INT >= 29) contentResolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+                } else if (destination != null) {
+                    source.copyTo(destination, overwrite = true)
+                } else error("Missing output")
+                handler.post {
+                    if (capture != null && merged == null) Toast.makeText(this, "Video tersimpan tanpa audio internal", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                Log.e("FFRecorder", "Save failed", e)
+                try { if (uri != null) contentResolver.delete(uri, null, null) } catch (_: Exception) {}
+                handler.post { RecorderState.outputPath = null; Toast.makeText(this, "Gagal menyimpan rekaman", Toast.LENGTH_LONG).show() }
+            } finally {
+                merged?.delete(); temp.delete(); capture?.file?.delete()
+                handler.post {
+                    RecorderState.busy = false
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                }
+            }
+        }.start()
     }
 
     override fun onDestroy() {

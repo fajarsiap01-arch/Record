@@ -75,7 +75,9 @@ class ScreenRecordService : Service() {
         val width = mode.first
         val height = mode.second
         val fps = mode.third
-        val bitrate = RecorderState.bitrate.coerceIn(2_000_000, 30_000_000)
+        val requestedBitrate = RecorderState.bitrate.coerceIn(2_000_000, 30_000_000)
+        val pixelRatio = (width.toDouble() * height * fps) / (requestedWidth.toDouble() * requestedHeight * requestedFps)
+        val bitrate = (requestedBitrate * pixelRatio.coerceIn(0.1, 1.0)).toInt().coerceAtLeast(1_000_000)
         if (width != requestedWidth || height != requestedHeight || fps != requestedFps) {
             Toast.makeText(this, "Mode encoder: ${width}x${height} / $fps FPS", Toast.LENGTH_LONG).show()
         }

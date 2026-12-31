@@ -21,7 +21,7 @@ class PlaybackAudio(private val ctx:Context,private val p:MediaProjection){
   record=a
   try{a.startRecording();check(a.recordingState==AudioRecord.RECORDSTATE_RECORDING)}catch(e:Exception){a.release();record=null;throw e}
   running=true
-  worker=thread {try{file.outputStream().use{out->val buf=ByteArray(size);while(running){val n=a.read(buf,0,buf.size);if(n>0)out.write(buf,0,n) else if(n<0)break}}}catch(_:Exception){}}
+  worker=thread {try{file.outputStream().buffered(65536).use{out->val buf=ByteArray(size);while(running){val n=a.read(buf,0,buf.size);if(n>0)out.write(buf,0,n) else if(n<0)break}}}catch(_:Exception){}}
  }
  fun stop(){running=false;try{record?.stop()}catch(_:Exception){};worker?.join(2000);record?.release();record=null}
  fun merge(video:File):File{
@@ -40,12 +40,12 @@ class PlaybackAudio(private val ctx:Context,private val p:MediaProjection){
    var atrack=-1;var inputDone=false;var outputDone=false;var samples=0L
    val info=MediaCodec.BufferInfo();val buf=ByteBuffer.allocate(1024*1024)
    file.inputStream().use{input->
-    val deadline=android.os.SystemClock.elapsedRealtime()+120000L
+    var deadline=android.os.SystemClock.elapsedRealtime()+120000L
     while(!outputDone){
      check(android.os.SystemClock.elapsedRealtime()<deadline){"Audio encoding timeout"}
      if(!inputDone){
       val idx=enc.dequeueInputBuffer(10000)
-      if(idx>=0){val b=enc.getInputBuffer(idx)!!;b.clear();val bytes=ByteArray(minOf(b.remaining(),8192));val n=input.read(bytes)
+      if(idx>=0){deadline=android.os.SystemClock.elapsedRealtime()+120000L;val b=enc.getInputBuffer(idx)!!;b.clear();val bytes=ByteArray(minOf(b.remaining(),8192));val n=input.read(bytes)
        if(n<0){enc.queueInputBuffer(idx,0,0,samples*1000000/rate,MediaCodec.BUFFER_FLAG_END_OF_STREAM);inputDone=true}
        else{b.put(bytes,0,n);enc.queueInputBuffer(idx,0,n,samples*1000000/rate,0);samples+=n/2}}
      }
@@ -56,6 +56,7 @@ class PlaybackAudio(private val ctx:Context,private val p:MediaProjection){
       while(true){buf.clear();val n=ex.readSampleData(buf,0);if(n<0)break
        vi.set(0,n,ex.sampleTime,ex.sampleFlags);mux.writeSampleData(vtrack,buf,vi);ex.advance()}
      }else if(idx>=0){
+      deadline=android.os.SystemClock.elapsedRealtime()+120000L
       val b=enc.getOutputBuffer(idx)!!
       if(info.size>0&&atrack>=0&&(info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)==0){b.position(info.offset);b.limit(info.offset+info.size);mux.writeSampleData(atrack,b,info)}
       outputDone=(info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0;enc.releaseOutputBuffer(idx,false)
